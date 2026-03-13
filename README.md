@@ -8,7 +8,7 @@ Template-driven LLM execution built on top of `llm-templating-engine`.
 
 ```bash
 direnv allow
-just setup
+just install
 ```
 
 Local configuration lives in `.envrc` and inherits shared API keys from `~/.envrc`:
@@ -45,7 +45,7 @@ uvx --from git+https://github.com/dzackgarza/llm-runner.git llm-provider-list --
 
 ## Development
 
-- `just setup` installs the project and dev dependencies.
+- `just install` installs the project and dev dependencies.
 - `just check` runs lint and tests.
 - `just build` builds a publication-ready wheel and sdist.
 - `just bump` increments the minor version with `uv version --bump minor`.
