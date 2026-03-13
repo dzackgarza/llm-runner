@@ -4,6 +4,13 @@
 
 Template-driven LLM execution built on top of `llm-templating-engine`.
 
+## Features
+
+- `llm-run` — executes a template-defined run from JSON on stdin; outputs structured JSON
+- `llm-invoke` — calls LLM models directly from a JSON request on stdin
+- `llm-provider-list` — emits all configured provider and model metadata as JSON
+- Multi-provider support: Groq, OpenRouter, NVIDIA NIM, Mistral, Cloudflare, Ollama
+
 ## Setup
 
 ```bash
