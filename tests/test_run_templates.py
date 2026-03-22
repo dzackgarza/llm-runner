@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
+from llm_templating_engine import Bindings, TemplateReference, TextFileBinding
 from llm_runner.contracts import RunRequest
 from llm_runner.run_templates import run_request
 from tests.live_support import (
@@ -14,7 +16,7 @@ from tests.live_support import (
 )
 
 
-def test_run_request_renders_input_and_response_templates(tmp_path) -> None:
+def test_run_request_renders_input_and_response_templates(tmp_path: Path) -> None:
     model_slug = live_model_slug()
     passphrase = "PASS_RUN_TEMPLATE_20260310"
     number = 23
@@ -22,11 +24,11 @@ def test_run_request_renders_input_and_response_templates(tmp_path) -> None:
     response = asyncio.run(
         run_request(
             RunRequest(
-                template={"path": str(run_template)},
-                bindings={
-                    "data": {"passphrase": passphrase, "number": number},
-                    "text_files": [{"name": "diff", "path": str(diff_file)}],
-                },
+                template=TemplateReference(path=str(run_template)),
+                bindings=Bindings(
+                    data={"passphrase": passphrase, "number": number},
+                    text_files=[TextFileBinding(name="diff", path=str(diff_file))],
+                ),
             )
         )
     )
