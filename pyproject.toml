@@ -54,3 +54,4 @@ failOnWarnings = false
 
 [tool.deptry]
 known_first_party = ["llm_runner"]
+extend_exclude = ["_ci-support"]
