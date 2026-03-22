@@ -48,6 +48,8 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.basedpyright]
+include = ["src", "tests"]
+exclude = ["_ci-support"]
 failOnWarnings = false
 
 [tool.deptry]
