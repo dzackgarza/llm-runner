@@ -26,7 +26,11 @@ llm-invoke = "llm_runner.cli:invoke_main"
 llm-provider-list = "llm_runner.cli:providers_list_main"
 
 [dependency-groups]
-dev = ["pytest>=9.0.0"]
+dev = [
+    "basedpyright>=1.31.0",
+    "pytest>=9.0.0",
+    "ruff>=0.15.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/dzackgarza/llm-runner"
