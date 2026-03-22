@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import typer
 
-
 CONTEXT_SETTINGS: dict[str, list[str]] = {"help_option_names": ["-h", "--help"]}
 
 

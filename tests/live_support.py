@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import textwrap
 from functools import lru_cache
 from pathlib import Path
-import textwrap
 
 from llm_runner.providers import list_models
 
@@ -38,7 +38,9 @@ def live_model_slug() -> str:
     """Pick one real Groq model from the live provider catalog."""
     available = list_models("groq")
     if not available:
-        raise AssertionError("No live Groq models available in the current environment.")
+        raise AssertionError(
+            "No live Groq models available in the current environment."
+        )
     preferred = (
         "groq/llama-3.3-70b-versatile",
         "groq/meta-llama/llama-4-scout-17b-16e-instruct",

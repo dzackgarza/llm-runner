@@ -126,22 +126,22 @@ async def run_request(request: RunRequest) -> RunResponse:
 
     final_output = _default_final_output(response)
     if spec.response_template is not None:
+        resolved_response_template_path = spec.response_template.path
+        response_template_base_directory = _template_base_directory(document)
+        if (
+            resolved_response_template_path is not None
+            and not Path(resolved_response_template_path).is_absolute()
+            and response_template_base_directory is not None
+        ):
+            resolved_response_template_path = str(
+                (
+                    response_template_base_directory
+                    / resolved_response_template_path
+                ).resolve()
+            )
         final_output = render_response_template(
             template=spec.response_template.model_copy(
-                update={
-                    "path": (
-                        str(
-                            (
-                                _template_base_directory(document)
-                                / spec.response_template.path
-                            ).resolve()
-                        )
-                        if spec.response_template.path is not None
-                        and not Path(spec.response_template.path).is_absolute()
-                        and _template_base_directory(document) is not None
-                        else spec.response_template.path
-                    )
-                }
+                update={"path": resolved_response_template_path}
             ),
             context={
                 "request": request,

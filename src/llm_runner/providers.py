@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Literal
 
 import httpx
 from pydantic import BaseModel
@@ -18,13 +19,15 @@ from llm_runner.contracts import ProviderInfo, ProvidersListResponse
 
 logger = logging.getLogger(__name__)
 
+StructuredOutputMode = Literal["tool", "native", "prompted"]
+
 
 class ProviderConfig(BaseModel):
     """Provider-specific model-resolution configuration."""
 
     env_var: str | None
     base_url: str
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     @property
     def effective_base_url(self) -> str:
@@ -41,7 +44,7 @@ class GroqProviderConfig(ProviderConfig):
 
     env_var: str | None = "GROQ_API_KEY"
     base_url: str = "https://api.groq.com/openai/v1"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     _exclude = ("whisper", "guard", "orpheus", "safeguard")
 
@@ -74,7 +77,7 @@ class OpenRouterProviderConfig(ProviderConfig):
 
     env_var: str | None = "OPENROUTER_API_KEY"
     base_url: str = "https://openrouter.ai/api/v1"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     def get_models(self) -> list[str]:
         key = os.environ.get(self.env_var or "", "")
@@ -103,7 +106,7 @@ class NvidiaProviderConfig(ProviderConfig):
 
     env_var: str | None = "NVIDIA_NIM_API_KEY"
     base_url: str = "https://integrate.api.nvidia.com/v1"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     def get_models(self) -> list[str]:
         key = os.environ.get(self.env_var or "", "")
@@ -129,16 +132,14 @@ class CloudflareProviderConfig(ProviderConfig):
     env_var: str | None = "CLOUDFLARE_API_KEY"
     account_id_env_var: str = "CLOUDFLARE_ACCOUNT_ID"
     base_url: str = "https://api.cloudflare.com/client/v4/accounts"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     @property
     def effective_base_url(self) -> str:
         """Return the account-specific Cloudflare base URL."""
         account_id = os.environ.get(self.account_id_env_var, "")
         if not account_id:
-            raise ValueError(
-                f"{self.account_id_env_var} not set (required for Cloudflare Workers AI)"
-            )
+            raise ValueError(f"{self.account_id_env_var} not set")
         return f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
 
     def get_models(self) -> list[str]:
@@ -178,7 +179,7 @@ class MistralProviderConfig(ProviderConfig):
 
     env_var: str | None = "MISTRAL_API_KEY"
     base_url: str = "https://api.mistral.ai/v1"
-    output_mode: str = "tool"
+    output_mode: StructuredOutputMode = "tool"
 
     def get_models(self) -> list[str]:
         key = os.environ.get(self.env_var or "", "")
@@ -211,7 +212,7 @@ class OllamaCloudProviderConfig(ProviderConfig):
 
     env_var: str | None = "OLLAMA_API_KEY"
     base_url: str = "https://ollama.com/v1"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     def get_models(self) -> list[str]:
         key = os.environ.get(self.env_var or "", "")
@@ -236,7 +237,7 @@ class OllamaLocalProviderConfig(ProviderConfig):
 
     env_var: str | None = None
     base_url: str = "http://localhost:11434/v1"
-    output_mode: str = "prompted"
+    output_mode: StructuredOutputMode = "prompted"
 
     def get_models(self) -> list[str]:
         try:
@@ -295,7 +296,7 @@ def make_model(
 ) -> GroqModel | OpenAIChatModel:
     """Build the pydantic-ai model object for a provider/model slug."""
     key = api_key(cfg)
-    profile = OpenAIModelProfile(default_structured_output_mode=cfg.output_mode)  # type: ignore[arg-type]
+    profile = OpenAIModelProfile(default_structured_output_mode=cfg.output_mode)
     if slug.startswith("groq/"):
         return GroqModel(model_id, provider=GroqProvider(api_key=key))
     if slug.startswith("openrouter/"):

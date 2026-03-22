@@ -46,3 +46,9 @@ allow-direct-references = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.basedpyright]
+failOnWarnings = false
+
+[tool.deptry]
+known_first_party = ["llm_runner"]

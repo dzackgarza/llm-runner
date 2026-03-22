@@ -6,6 +6,7 @@ import asyncio
 from pathlib import Path
 
 from llm_templating_engine import Bindings, TemplateReference, TextFileBinding
+
 from llm_runner.contracts import RunRequest
 from llm_runner.run_templates import run_request
 from tests.live_support import (
@@ -20,7 +21,10 @@ def test_run_request_renders_input_and_response_templates(tmp_path: Path) -> Non
     model_slug = live_model_slug()
     passphrase = "PASS_RUN_TEMPLATE_20260310"
     number = 23
-    run_template, diff_file = write_exact_echo_templates(tmp_path, model_slug=model_slug)
+    run_template, diff_file = write_exact_echo_templates(
+        tmp_path,
+        model_slug=model_slug,
+    )
     response = asyncio.run(
         run_request(
             RunRequest(
@@ -38,7 +42,10 @@ def test_run_request_renders_input_and_response_templates(tmp_path: Path) -> Non
     assert response.run.messages[0].role == "system"
     assert response.run.messages[0].content == SYSTEM_PROMPT
     assert response.run.messages[1].role == "user"
-    assert f"Use passphrase {passphrase} and number {number}." in response.run.messages[1].content
+    assert (
+        f"Use passphrase {passphrase} and number {number}."
+        in response.run.messages[1].content
+    )
     assert DIFF_TEXT in response.run.messages[1].content
     assert response.response.structured == {
         "passphrase": passphrase,

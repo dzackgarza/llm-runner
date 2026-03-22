@@ -13,7 +13,11 @@ from llm_runner.invoke import (
     _structured_payload,
     invoke_request,
 )
-from tests.live_support import exact_echo_schema, exact_echo_user_prompt, live_model_slug
+from tests.live_support import (
+    exact_echo_schema,
+    exact_echo_user_prompt,
+    live_model_slug,
+)
 
 
 def test_invoke_request_validates_structured_output() -> None:

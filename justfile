@@ -36,7 +36,19 @@ _typecheck:
 _quality-control:
     #!/usr/bin/env bash
     set -euo pipefail
-    exec just --justfile "{{python_qc_justfile}}" --working-directory "{{repo_root}}" test
+    cd "{{repo_root}}"
+    if git remote get-url origin >/dev/null 2>&1; then
+        if [[ "$(git rev-parse --is-shallow-repository)" == "true" ]]; then
+            git fetch --no-tags --prune --unshallow origin || true
+        else
+            git fetch --no-tags --prune origin || true
+        fi
+        git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main || true
+        export DIFF_COVER_BASE="origin/main"
+    fi
+    just --justfile "{{python_qc_justfile}}" --working-directory "{{repo_root}}" _diff-cover
+    just --justfile "{{python_qc_justfile}}" --working-directory "{{repo_root}}" _vulture
+    exec just --justfile "{{python_qc_justfile}}" --working-directory "{{repo_root}}" _deptry
 
 test: _lint _typecheck _quality-control
 

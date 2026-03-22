@@ -16,7 +16,6 @@ from tests.live_support import (
     write_exact_echo_templates,
 )
 
-
 runner = CliRunner()
 
 
@@ -80,7 +79,10 @@ def test_invoke_command_reads_json_from_stdin() -> None:
             {
                 "models": [model_slug],
                 "messages": [
-                    {"role": "system", "content": "Return only the requested JSON fields."},
+                    {
+                        "role": "system",
+                        "content": "Return only the requested JSON fields.",
+                    },
                     {
                         "role": "user",
                         "content": exact_echo_user_prompt(passphrase, number),
@@ -105,5 +107,8 @@ def test_providers_list_command_emits_json() -> None:
 
     assert result.exit_code == 0
     output = json.loads(result.stdout)
-    providers = {provider["name"]: provider["models"] for provider in output["providers"]}
+    providers = {
+        provider["name"]: provider["models"]
+        for provider in output["providers"]
+    }
     assert model_slug in providers["groq"]
