@@ -9,7 +9,7 @@ Template-driven LLM execution built on top of `llm-templating-engine`.
 - `llm-run` — executes a template-defined run from JSON on stdin; outputs structured JSON
 - `llm-invoke` — calls LLM models directly from a JSON request on stdin
 - `llm-provider-list` — emits all configured provider and model metadata as JSON
-- Multi-provider support: Groq, OpenRouter, NVIDIA NIM, Mistral, Cloudflare, Ollama
+- Multi-provider support: GitHub Models, Groq, OpenRouter, NVIDIA NIM, Mistral, Cloudflare, Ollama
 
 ## Setup
 
@@ -25,6 +25,7 @@ source_up
 export PROMPTS_DIR="${PROMPTS_DIR:-$PWD/prompts}"
 
 # Shared provider credentials come from ~/.envrc:
+# GITHUB_TOKEN (or the GitHub Actions token with `models: read`)
 # GROQ_API_KEY
 # OPENROUTER_API_KEY
 # NVIDIA_NIM_API_KEY

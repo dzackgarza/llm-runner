@@ -10,6 +10,44 @@ from llm_runner.providers import list_models
 
 SYSTEM_PROMPT = "Repeat the requested data exactly."
 DIFF_TEXT = "diff --git a/main.py b/main.py"
+LIVE_PROVIDER_PREFERENCES = (
+    (
+        "github",
+        (
+            "github/openai/gpt-4.1",
+            "github/openai/gpt-4o",
+            "github/meta/llama-3.3-70b-instruct",
+        ),
+    ),
+    (
+        "groq",
+        (
+            "groq/llama-3.3-70b-versatile",
+            "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+            "groq/openai/gpt-oss-120b",
+        ),
+    ),
+    (
+        "openrouter",
+        (
+            "openrouter/openai/gpt-4.1-mini:free",
+            "openrouter/meta-llama/llama-3.3-70b-instruct:free",
+        ),
+    ),
+    (
+        "mistral",
+        (
+            "mistral/mistral-medium-latest",
+            "mistral/mistral-small-latest",
+        ),
+    ),
+    (
+        "cloudflare",
+        (
+            "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        ),
+    ),
+)
 
 
 def exact_echo_schema() -> dict[str, object]:
@@ -35,21 +73,24 @@ def exact_echo_user_prompt(passphrase: str, number: int) -> str:
 
 @lru_cache(maxsize=1)
 def live_model_slug() -> str:
-    """Pick one real Groq model from the live provider catalog."""
-    available = list_models("groq")
-    if not available:
-        raise AssertionError(
-            "No live Groq models available in the current environment."
-        )
-    preferred = (
-        "groq/llama-3.3-70b-versatile",
-        "groq/meta-llama/llama-4-scout-17b-16e-instruct",
-        "groq/openai/gpt-oss-120b",
+    """Pick one real model from the providers available in this environment."""
+    for provider_name, preferred_slugs in LIVE_PROVIDER_PREFERENCES:
+        available = list_models(provider_name)
+        if not available:
+            continue
+        for slug in preferred_slugs:
+            if slug in available:
+                return slug
+        return available[0]
+    raise AssertionError(
+        "No live model catalog is available in the current environment. "
+        "Checked GitHub Models, Groq, OpenRouter, Mistral, and Cloudflare."
     )
-    for slug in preferred:
-        if slug in available:
-            return slug
-    return available[0]
+
+
+def live_provider_name() -> str:
+    """Return the provider prefix for the selected live model slug."""
+    return live_model_slug().split("/", 1)[0]
 
 
 def write_exact_echo_templates(tmp_path: Path, *, model_slug: str) -> tuple[Path, Path]:

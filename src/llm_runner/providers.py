@@ -39,6 +39,36 @@ class ProviderConfig(BaseModel):
         return []
 
 
+class GitHubModelsProviderConfig(ProviderConfig):
+    """GitHub Models catalog available through Actions GITHUB_TOKEN."""
+
+    env_var: str | None = "GITHUB_TOKEN"
+    base_url: str = "https://models.github.ai/inference"
+    output_mode: StructuredOutputMode = "tool"
+
+    def get_models(self) -> list[str]:
+        key = os.environ.get(self.env_var or "", "")
+        if not key:
+            return []
+        try:
+            response = httpx.get(
+                "https://models.github.ai/catalog/models",
+                headers={"Authorization": f"Bearer {key}"},
+                timeout=10.0,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            entries = payload if isinstance(payload, list) else payload.get("data", [])
+            return [
+                model["id"]
+                for model in entries
+                if "text" in model.get("supported_output_modalities", [])
+            ]
+        except Exception as exc:
+            logger.error("Failed to fetch GitHub Models catalog: %s", exc)
+            return []
+
+
 class GroqProviderConfig(ProviderConfig):
     """Groq chat model catalog."""
 
@@ -257,6 +287,7 @@ class OllamaLocalProviderConfig(ProviderConfig):
 
 
 PROVIDERS: dict[str, ProviderConfig] = {
+    "github": GitHubModelsProviderConfig(),
     "groq": GroqProviderConfig(),
     "openrouter": OpenRouterProviderConfig(),
     "nvidia": NvidiaProviderConfig(),

@@ -6,7 +6,47 @@ name: CI
   pull_request:
     branches:
     - main
+permissions:
+  contents: read
+  models: read
 jobs:
   check:
-    uses: dzackgarza/opencode-plugins/.github/workflows/python-cli-ci.yml@main
-    secrets: inherit
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Checkout shared QC support
+      uses: actions/checkout@v4
+      with:
+        repository: dzackgarza/ai
+        ref: main
+        path: _ci-support/ai
+    - name: Install system dependencies
+      run: 'sudo apt-get update
+
+
+        sudo apt-get install -y direnv'
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+    - uses: taiki-e/install-action@just
+    - name: Set up Python
+      run: uv python install 3.13
+    - name: Prepare CI environment
+      shell: bash
+      run: 'set -euo pipefail
+
+        echo "OPENCODE_PYTHON_QC_JUSTFILE=$GITHUB_WORKSPACE/_ci-support/ai/quality-control/justfile"
+        >> "$GITHUB_ENV"'
+    - name: Trust direnv
+      if: ${{ hashFiles('.envrc') != '' }}
+      run: direnv allow .
+    - name: Install dependencies
+      run: just --justfile justfile install
+    - name: Run checks
+      run: just --justfile justfile check

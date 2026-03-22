@@ -13,6 +13,7 @@ from tests.live_support import (
     exact_echo_schema,
     exact_echo_user_prompt,
     live_model_slug,
+    live_provider_name,
     write_exact_echo_templates,
 )
 
@@ -103,6 +104,7 @@ def test_invoke_command_reads_json_from_stdin() -> None:
 
 def test_providers_list_command_emits_json() -> None:
     model_slug = live_model_slug()
+    provider_name = live_provider_name()
     result = runner.invoke(app, ["providers", "list"])
 
     assert result.exit_code == 0
@@ -111,4 +113,4 @@ def test_providers_list_command_emits_json() -> None:
         provider["name"]: provider["models"]
         for provider in output["providers"]
     }
-    assert model_slug in providers["groq"]
+    assert model_slug in providers[provider_name]
