@@ -14,8 +14,10 @@ LIVE_PROVIDER_PREFERENCES = (
     (
         "github",
         (
-            "github/openai/gpt-4.1",
+            "github/openai/gpt-4.1-mini",
+            "github/openai/gpt-4o-mini",
             "github/openai/gpt-4o",
+            "github/openai/gpt-4.1",
             "github/meta/llama-3.3-70b-instruct",
         ),
     ),
